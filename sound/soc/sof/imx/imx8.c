@@ -396,7 +396,8 @@ static const struct imx_chip_info imx8m_chip_info = {
 		.ipc4_inbox_offset = 0x800000 + IMX_IPC4_HDR_SIZE,
 		.ipc4_outbox_offset = 0x801000 + IMX_IPC4_HDR_SIZE,
 		.ipc4_debug_offset = 0x802000,
-		.ipc4_fw_regs_offset = 0x802800,
+		/* struct sof_ipc4_fw_registers needs more than 2 KB: the 4 KB stream window */
+		.ipc4_fw_regs_offset = 0x803000,
 	},
 	.memory = imx8m_memory_regions,
 	.drv = imx8m_dai,
