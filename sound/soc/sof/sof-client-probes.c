@@ -549,13 +549,15 @@ static int sof_probes_client_probe(struct auxiliary_device *auxdev,
 						      dfsroot, cdev,
 						      &sof_probes_points_remove_fops);
 
-	/* create read-write probes_points debugfs entry */
-	priv->dfs_points = debugfs_create_file("probe_points_available", 0644, dfsroot,
-					       cdev, &sof_probes_available_points_fops);
+	/* create read-only probe_points_available debugfs entry */
+	priv->dfs_points_available = debugfs_create_file("probe_points_available", 0644,
+							 dfsroot, cdev,
+							 &sof_probes_available_points_fops);
 
 	links = devm_kcalloc(dev, SOF_PROBES_NUM_DAI_LINKS, sizeof(*links), GFP_KERNEL);
 	cpus = devm_kcalloc(dev, SOF_PROBES_NUM_DAI_LINKS, sizeof(*cpus), GFP_KERNEL);
 	if (!links || !cpus) {
+		debugfs_remove(priv->dfs_points_available);
 		debugfs_remove(priv->dfs_points);
 		debugfs_remove(priv->dfs_points_remove);
 		return -ENOMEM;
@@ -585,6 +587,7 @@ static int sof_probes_client_probe(struct auxiliary_device *auxdev,
 
 	ret = devm_snd_soc_register_card(dev, card);
 	if (ret < 0) {
+		debugfs_remove(priv->dfs_points_available);
 		debugfs_remove(priv->dfs_points);
 		debugfs_remove(priv->dfs_points_remove);
 		dev_err(dev, "Probes card register failed %d\n", ret);
@@ -618,6 +621,7 @@ static void sof_probes_client_remove(struct auxiliary_device *auxdev)
 		return;
 
 	pm_runtime_disable(&auxdev->dev);
+	debugfs_remove(priv->dfs_points_available);
 	debugfs_remove(priv->dfs_points);
 	debugfs_remove(priv->dfs_points_remove);
 }
